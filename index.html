@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trader Lens AI - Analisador de Volatilidade</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #121212; color: white; text-align: center; margin: 0; overflow: hidden; }
+        #camera-container { position: relative; width: 100vw; height: 70vh; background: #000; }
+        video { width: 100%; height: 100%; object-fit: cover; }
+        canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        
+        .overlay-ui { position: absolute; bottom: 20px; width: 100%; display: flex; justify-content: space-around; }
+        .indicator { padding: 15px; border-radius: 10px; background: rgba(0,0,0,0.7); border: 1px solid #333; min-width: 100px; }
+        
+        .buy { color: #00ff00; border-color: #00ff00; font-weight: bold; }
+        .sell { color: #ff3333; border-color: #ff3333; font-weight: bold; }
+        
+        #controls { padding: 20px; background: #1e1e1e; height: 30vh; }
+        select, button { padding: 10px; border-radius: 5px; margin: 5px; }
+    </style>
+</head>
+<body>
+
+    <div id="camera-container">
+        <video id="webcam" autoplay playsinline></video>
+        <canvas id="overlay"></canvas>
+        
+        <div class="overlay-ui">
+            <div id="status-trade" class="indicator">AGUARDANDO...</div>
+            <div id="time-frame" class="indicator">TIMER: --:--</div>
+        </div>
+    </div>
+
+    <div id="controls">
+        <h3>Configuração de Análise</h3>
+        <label>Tempo Operacional:</label>
+        <select id="tf-select">
+            <option value="5">5 Minutos</option>
+            <option value="10">10 Minutos</option>
+            <option value="20">20 Minutos</option>
+        </select>
+        <p><small>Aponte para o gráfico de velas (Candlesticks) no PC</small></p>
+        <button onclick="startInference()">Iniciar Análise Inteligente</button>
+    </div>
+
+    <script>
+        const video = document.getElementById('webcam');
+        const statusTrade = document.getElementById('status-trade');
+        const timeFrameLabel = document.getElementById('time-frame');
+
+        // Acessar a câmera do celular
+        async function setupCamera() {
+            const stream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: "environment" }, // Usa a câmera traseira
+                audio: false
+            });
+            video.srcObject = stream;
+        }
+
+        // Lógica de simulação de detecção (Aqui entraria o modelo de IA)
+        function analyzeFrame() {
+            // No mundo real, aqui você usaria canvas.getImageData para processar pixels
+            // e detectar a cor das velas (vermelho/verde) e tamanhos (engolfo)
+            
+            const randomLogic = Math.random();
+            
+            if (randomLogic > 0.85) {
+                statusTrade.innerText = "COMPRA (Engolfo de Alta)";
+                statusTrade.className = "indicator buy";
+                startTimer();
+            } else if (randomLogic < 0.15) {
+                statusTrade.innerText = "VENDA (Engolfo de Baixa)";
+                statusTrade.className = "indicator sell";
+                startTimer();
+            }
+        }
+
+        let timerInterval;
+        function startTimer() {
+            let seconds = parseInt(document.getElementById('tf-select').value) * 60;
+            clearInterval(timerInterval);
+            
+            timerInterval = setInterval(() => {
+                let mins = Math.floor(seconds / 60);
+                let secs = seconds % 60;
+                timeFrameLabel.innerText = `EXPIRA EM: ${mins}:${secs < 10 ? '0' : ''}${secs}`;
+                if (seconds <= 0) clearInterval(timerInterval);
+                seconds--;
+            }, 1000);
+        }
+
+        function startInference() {
+            statusTrade.innerText = "ANALISANDO GRÁFICO...";
+            setInterval(analyzeFrame, 3000); // Analisa a cada 3 segundos
+        }
+
+        setupCamera();
+    </script>
+</body>
+</html>
